@@ -3,8 +3,8 @@ package main
 import (
 	"bufio"
 	"fmt"
+	"math/big"
 	"os"
-	"strconv"
 )
 
 func main() {
@@ -16,8 +16,8 @@ func main() {
 	}
 
 	text := scanner.Text()
-	n, err := strconv.ParseInt(text, 10, 64)
-	if err != nil {
+	n, ok := big.NewInt(0).SetString(text, 10)
+	if !ok {
 		fmt.Println(0)
 		return
 	}
@@ -25,34 +25,31 @@ func main() {
 	fmt.Println(fibonacci_sum_last_digit(n))
 }
 
-func fibonacci_sum_naive(n int64) int {
-	if n <= 1 {
-		return int(n)
-	}
-
+func fibonacci_last_digits(n int64) []int {
 	previous := int64(0)
 	current := int64(1)
 	sum := int64(1)
+
+	arr := []int{0, 1}
 
 	for i := int64(0); i < n-1; i++ {
 		tmpPrevious := previous
 		previous = current
 		current = tmpPrevious + current
 		sum += current
+		arr = append(arr, int(sum%10))
 	}
 
-	return int(sum % 10)
+	return arr
 }
 
-func fibonacci_sum_last_digit(n int64) int {
+func fibonacci_sum_last_digit(n *big.Int) int {
 	// TODO: Implement efficient solution using Pisano period
 	// For now, use naive approach for small n
-	if n < 100 {
-		return fibonacci_sum_naive(n)
-	}
 
+	arr := fibonacci_last_digits(60)
 
+	value := n.Mod(n, big.NewInt(60)).Int64()
 
-
-	return 0 // Placeholder
+	return arr[value]
 }
